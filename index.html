@@ -6,10 +6,23 @@
 <body><main class="shell"><header class="mast"><div class="mark"><span>♡</span> love.in.code</div><div class="actions"><button id="replay" type="button">↻ Replay</button><button id="full" type="button">⛶ Fullscreen</button></div></header>
 <div class="intro"><h1>Love, <em>in code.</em></h1></div>
 <section class="terminal" id="terminal" aria-label="Animated terminal portrait"><div class="bar"><div class="dots"><i></i><i></i><i></i></div><span>portrait.py — terminal</span><span id="state" aria-live="polite">rendering</span></div><div class="stage"><div class="hearts" id="hearts" aria-hidden="true"></div><div class="canvaswrap"><canvas id="portrait" aria-label="The uploaded portrait transformed into grayscale braille characters"></canvas></div><div class="message"><span id="typed"></span><span class="cursor" aria-hidden="true"></span></div></div></section>
-<div class="footer"><span>256 shades · Unicode Braille</span><span class="status" id="progress">Initializing portrait…</span></div>
+<div class="footer"><span>256 shades · Unicode Braille</span><span class="status" id="progress">Initializing portrait…</span><button type="button" id="musicToggle" aria-label="Play background music" aria-pressed="false">♫ Play music</button></div><audio id="backgroundMusic" src="./Baghan%20Vichon%20Main%20Te%20Tode%20-%20Alfaaz%20_%20Hamza%20Malik.mp3" loop preload="metadata" playsinline></audio>
 <section class="tools" aria-label="Customize portrait"><div class="field"><label for="message">Your message</label><input id="message" type="text" value="Love You ♡" maxlength="100"></div><div class="field"><label for="contrast">Contrast</label><input type="range" id="contrast" min=".65" max="1.8" step=".05" value="1.15"></div><div class="field"><label for="detail">Detail</label><input type="range" id="detail" min="60" max="150" step="5" value="105"></div><button class="primary upload" id="upload" type="button">Change photo</button><input type="file" id="file" accept="image/*"></section><p class="hint" id="hint">Your photo is already loaded. New photo selections stay in your browser.</p></main>
 <script>
 const canvas=document.querySelector('#portrait'),ctx=canvas.getContext('2d'),typed=document.querySelector('#typed'),message=document.querySelector('#message'),status=document.querySelector('#state'),progress=document.querySelector('#progress'),detail=document.querySelector('#detail'),contrast=document.querySelector('#contrast'),file=document.querySelector('#file');
+const music=document.querySelector('#backgroundMusic'), musicToggle=document.querySelector('#musicToggle');
+let wantsMusic=true;
+function syncMusicButton(){const playing=!music.paused&&!music.ended;musicToggle.textContent=playing?'♫ Pause music':'♫ Play music';musicToggle.setAttribute('aria-label',playing?'Pause background music':'Play background music');musicToggle.setAttribute('aria-pressed',String(playing));}
+function playMusic(){if(!wantsMusic||!music.paused)return;const attempt=music.play();if(attempt)attempt.catch(()=>syncMusicButton());}
+music.volume=.65;
+music.addEventListener('play',syncMusicButton);
+music.addEventListener('pause',syncMusicButton);
+music.addEventListener('ended',syncMusicButton);
+music.addEventListener('error',()=>{musicToggle.textContent='Music unavailable';musicToggle.disabled=true;});
+musicToggle.addEventListener('click',()=>{if(!music.paused){wantsMusic=false;music.pause();}else{wantsMusic=true;playMusic();}});
+document.addEventListener('click',e=>{if(!musicToggle.contains(e.target)&&wantsMusic&&music.paused)playMusic();});
+document.addEventListener('keydown',e=>{if(e.target!==musicToggle&&wantsMusic&&music.paused)playMusic();});
+playMusic();
 let photo=new Image(), original=true, cells=[], revealId=0, visible=0;
 let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function build(){if(!photo.naturalWidth)return;cancelAnimationFrame(revealId);const cols=Number(detail.value),rows=Math.max(1,Math.round(cols*photo.naturalHeight/photo.naturalWidth*.54)), cw=9,ch=17;canvas.width=cols*cw;canvas.height=rows*ch;
